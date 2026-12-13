@@ -5,20 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Walker Wilkson // Sysadmin</title>
   <meta name="description" content="Walker Wilkson: sysadmin, former bike mechanic, learning in public.">
+  <link rel="me" href="https://indieweb.social/@walker">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=VT323&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
+      /* Cassette-futurism palette */
       --bg: #0d0a05;
-      --bg-panel: #15100a;
+      --panel: #17110a;
       --amber: #ffb000;
-      --amber-bright: #ffcc4d;
-      --amber-dim: #b37a00;
-      --amber-faint: rgba(255, 176, 0, 0.12);
+      --text: #ffcf66;
+      --text-2: #c9973a;
+      --border: #8a5f00;      /* borders only, never text */
+      --fill: #3a2906;
+      --paper: #efe3c2;
+      --ink: #2a2118;
+      --red: #c8402f;
+      --led-green: #7dff7a;
+      --led-amber: #ffb000;
+      --led-red: #ff6b5e;
+      --led-cyan: #4fd8ff;
+
       --glow: 0 0 6px rgba(255, 176, 0, 0.55), 0 0 18px rgba(255, 140, 0, 0.25);
-      --mono: "IBM Plex Mono", "Fira Code", "Consolas", "Courier New", monospace;
-      --display: "VT323", "IBM Plex Mono", monospace;
+      --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", "Menlo", "Consolas", monospace;
       --nav-h: 60px;
     }
 
@@ -28,48 +38,25 @@
 
     body {
       background: var(--bg);
-      color: var(--amber);
+      color: var(--text);
       font-family: var(--mono);
       font-size: 1rem;
       line-height: 1.7;
       overflow-x: hidden;
-      text-shadow: 0 0 4px rgba(255, 176, 0, 0.35);
-    }
-
-    /* ---------- CRT overlay: scanlines + vignette + flicker ---------- */
-    body::before {
-      content: "";
-      position: fixed; inset: 0;
-      pointer-events: none;
-      z-index: 1000;
-      background: repeating-linear-gradient(
-        to bottom,
-        rgba(0, 0, 0, 0) 0px,
-        rgba(0, 0, 0, 0) 2px,
-        rgba(0, 0, 0, 0.22) 3px
-      );
-    }
-    body::after {
-      content: "";
-      position: fixed; inset: 0;
-      pointer-events: none;
-      z-index: 1001;
-      background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.65) 100%);
-      animation: flicker 6s infinite steps(1);
-    }
-    @keyframes flicker {
-      0%, 100% { opacity: 1; }
-      47% { opacity: 0.92; }
-      48% { opacity: 1; }
-      82% { opacity: 0.95; }
+      text-shadow: 0 0 3px rgba(255, 176, 0, 0.2);
     }
 
     ::selection { background: var(--amber); color: var(--bg); text-shadow: none; }
 
-    a { color: var(--amber-bright); text-decoration: none; }
+    a { color: var(--amber); text-decoration: none; }
     a:focus-visible, button:focus-visible {
-      outline: 2px dashed var(--amber-bright);
+      outline: 2px solid var(--led-cyan);
       outline-offset: 4px;
+    }
+
+    .sr-only {
+      position: absolute; width: 1px; height: 1px;
+      overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
     }
 
     /* ---------- Nav ---------- */
@@ -77,29 +64,52 @@
       position: sticky; top: 0;
       z-index: 500;
       height: var(--nav-h);
-      display: flex; align-items: center; justify-content: space-between;
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
       padding: 0 clamp(1rem, 4vw, 3rem);
-      background: rgba(13, 10, 5, 0.88);
+      background: rgba(13, 10, 5, 0.92);
       backdrop-filter: blur(6px);
-      border-bottom: 1px solid var(--amber-dim);
-      box-shadow: 0 1px 12px rgba(255, 140, 0, 0.12);
+      border-bottom: 1px solid var(--border);
     }
     .logo {
-      font-family: var(--display);
-      font-size: 1.7rem;
-      letter-spacing: 0.05em;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
       text-shadow: var(--glow);
     }
-    .logo .prompt { color: var(--amber-dim); }
-    .nav-links { display: flex; gap: clamp(0.8rem, 2.5vw, 2rem); list-style: none; }
+    .logo .prompt { color: var(--text-2); }
+
+    .tape-counter {
+      display: inline-flex; align-items: center; gap: 0.55rem;
+      padding: 0.2rem 0.7rem;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.8);
+      font-size: 0.85rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--amber);
+      white-space: pre;
+    }
+    .tape-counter .led {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--led-amber);
+      box-shadow: 0 0 6px var(--led-amber);
+    }
+
+    .nav-links {
+      position: relative; z-index: 1;   /* above the sliding indicator */
+      display: flex; gap: clamp(0.6rem, 1.8vw, 1.6rem); list-style: none;
+    }
     .nav-links a {
       position: relative;
+      display: inline-block;
       padding: 0.25rem 0.4rem;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
+      color: var(--text);
       text-transform: lowercase;
-      transition: background 0.15s, color 0.15s;
+      transition: background 0.3s ease, color 0.3s ease;
     }
-    .nav-links a::before { content: "./"; color: var(--amber-dim); }
+    .nav-links a::before { content: "./"; color: var(--text-2); transition: color 0.3s ease; }
     .nav-links a:hover, .nav-links a.active {
       background: var(--amber);
       color: var(--bg);
@@ -107,16 +117,48 @@
     }
     .nav-links a:hover::before, .nav-links a.active::before { color: var(--bg); }
 
+    /* Sliding highlight behind the active link (desktop; added by JS) */
+    .nav-indicator {
+      position: absolute; top: 0; left: 0;
+      width: 0; height: 0;
+      background: var(--amber);
+      box-shadow: var(--glow);
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+        width 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+        opacity 0.25s ease;
+    }
+    .has-indicator .nav-links a.active:not(:hover) { background: transparent; }
+
     .menu-toggle {
       display: none;
+      place-items: center;
+      width: 44px; height: 40px;
+      flex-shrink: 0;
       background: none;
-      border: 1px solid var(--amber-dim);
-      color: var(--amber);
-      font-family: var(--mono);
-      font-size: 0.85rem;
-      padding: 0.3rem 0.6rem;
+      border: 1px solid var(--border);
       cursor: pointer;
     }
+    .menu-toggle:hover { border-color: var(--amber); }
+    .menu-toggle .bars,
+    .menu-toggle .bars::before,
+    .menu-toggle .bars::after {
+      display: block;
+      width: 20px; height: 2px;
+      background: var(--amber);
+      box-shadow: 0 0 4px rgba(255, 176, 0, 0.6);
+      transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+    }
+    .menu-toggle .bars { position: relative; }
+    .menu-toggle .bars::before,
+    .menu-toggle .bars::after { content: ""; position: absolute; left: 0; }
+    .menu-toggle .bars::before { top: -6px; }
+    .menu-toggle .bars::after { top: 6px; }
+    .menu-toggle[aria-expanded="true"] .bars { background: transparent; box-shadow: none; }
+    .menu-toggle[aria-expanded="true"] .bars::before { transform: translateY(6px) rotate(45deg); }
+    .menu-toggle[aria-expanded="true"] .bars::after { transform: translateY(-6px) rotate(-45deg); }
 
     /* ---------- Layout ---------- */
     main { position: relative; z-index: 1; }
@@ -125,53 +167,121 @@
       margin: 0 auto;
       padding: clamp(4rem, 10vw, 7rem) clamp(1.2rem, 5vw, 2.5rem);
     }
+
+    /* ---------- Section headings: cassette J-card labels ---------- */
     .section-title {
-      font-family: var(--display);
-      font-size: clamp(2.2rem, 6vw, 3.2rem);
-      line-height: 1;
+      display: flex; align-items: center; gap: 0.9rem;
       margin-bottom: 2.2rem;
-      text-shadow: var(--glow);
-      display: flex; align-items: center; gap: 1rem;
+      padding: 0.55rem 1rem 0.95rem;
+      background-color: var(--paper);
+      /* red rule line across the label */
+      background-image: linear-gradient(var(--red), var(--red));
+      background-size: 100% 3px;
+      background-position: 0 calc(100% - 7px);
+      background-repeat: no-repeat;
+      color: var(--ink);
+      font-size: clamp(1.15rem, 3.4vw, 1.6rem);
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-shadow: none;
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.55);
     }
-    .section-title .num { color: var(--amber-dim); font-size: 0.7em; }
-    .section-title::after {
-      content: "";
-      flex: 1;
-      height: 1px;
-      background: linear-gradient(to right, var(--amber-dim), transparent);
+    .section-title .num { color: var(--red); }
+    .section-title .side {
+      margin-left: auto;
+      padding-left: 0.9rem;
+      border-left: 2px solid var(--red);
+      font-size: 0.55em;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      white-space: nowrap;
     }
 
     /* ---------- Hero ---------- */
     #hero {
+      position: relative;
+      isolation: isolate;
+      clip-path: inset(0 -100vw);   /* clip the scanlines vertically only */
       min-height: calc(100vh - var(--nav-h));
       min-height: calc(100svh - var(--nav-h));
       display: flex; flex-direction: column; justify-content: center;
       max-width: 1100px;
     }
+    /* full-bleed scanlines, slowly drifting */
+    #hero::before, #hero::after {
+      content: "";
+      position: absolute;
+      left: calc(50% - 50vw); right: calc(50% - 50vw);
+      z-index: -1;
+      pointer-events: none;
+    }
+    #hero::before {
+      top: 0; bottom: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 176, 0, 0.05) 0 1px,
+        transparent 1px 4px
+      );
+      -webkit-mask-image: linear-gradient(to bottom, #000 65%, transparent);
+              mask-image: linear-gradient(to bottom, #000 65%, transparent);
+      animation: scan-drift 6s linear infinite;
+    }
+    /* soft roll bar passing down the screen */
+    #hero::after {
+      top: 0; height: 18%;
+      background: linear-gradient(to bottom, transparent, rgba(255, 176, 0, 0.035), transparent);
+      transform: translateY(-100%);
+      animation: scan-roll 9s linear infinite;
+    }
+    @keyframes scan-drift { to { background-position: 0 48px; } }
+    @keyframes scan-roll { to { transform: translateY(560%); } }
+
     .boot {
-      color: var(--amber-dim);
+      color: var(--text-2);
       font-size: 0.85rem;
       margin-bottom: 1.5rem;
       min-height: 5.6em;
       white-space: pre-wrap;
     }
     .hero-name {
-      font-family: var(--display);
-      font-size: clamp(3.6rem, 14vw, 9rem);
-      line-height: 0.9;
-      color: var(--amber-bright);
+      font-size: clamp(2.8rem, 10.5vw, 7.2rem);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: var(--amber);
       text-shadow:
-        0 0 8px rgba(255, 176, 0, 0.8),
-        0 0 30px rgba(255, 140, 0, 0.45),
-        3px 3px 0 rgba(179, 122, 0, 0.5);
-      letter-spacing: 0.02em;
+        0 0 6px rgba(255, 176, 0, 0.7),
+        0 0 22px rgba(255, 150, 0, 0.45),
+        0 0 48px rgba(255, 120, 0, 0.25);
     }
-    .tagline {
+    .stamp {
+      display: inline-block;
+      margin-left: 0.5em;
+      padding: 0.15em 0.55em;
+      vertical-align: middle;
+      font-size: clamp(0.75rem, 1.8vw, 1.05rem);
+      font-weight: 800;
+      letter-spacing: 0.25em;
+      line-height: 1.3;
+      color: var(--red);
+      border: 2px solid var(--red);
+      box-shadow: inset 0 0 0 2px var(--bg), inset 0 0 0 3px var(--red);
+      border-radius: 3px;
+      text-shadow: none;
+      transform: rotate(-12deg) translateY(-0.3em);
+      opacity: 0.92;
+    }
+
+    .typed {
       margin-top: 1.4rem;
-      font-size: clamp(1rem, 2.8vw, 1.35rem);
+      font-size: clamp(1.1rem, 3vw, 1.6rem);
+      font-weight: 500;
+      color: var(--amber);
       min-height: 1.7em;
     }
-    .tagline .gt { color: var(--amber-dim); margin-right: 0.5rem; }
+    .typed .gt, .tagline .gt { color: var(--text-2); margin-right: 0.5rem; }
     .cursor {
       display: inline-block;
       width: 0.6em; height: 1.1em;
@@ -183,38 +293,47 @@
     }
     @keyframes blink { 50% { opacity: 0; } }
 
+    .tagline {
+      margin-top: 0.4rem;
+      font-size: clamp(0.9rem, 2.2vw, 1.05rem);
+      color: var(--text);
+    }
+
     .hero-cta { margin-top: 2.5rem; display: flex; flex-wrap: wrap; gap: 1rem; }
     .btn {
       display: inline-block;
       padding: 0.7rem 1.3rem;
       border: 1px solid var(--amber);
+      background: var(--panel);
       font-size: 0.95rem;
+      font-weight: 500;
       transition: background 0.15s, color 0.15s, box-shadow 0.15s;
     }
     .btn:hover { background: var(--amber); color: var(--bg); text-shadow: none; box-shadow: var(--glow); }
-    .btn.ghost { border-color: var(--amber-dim); color: var(--amber); }
+    .btn.ghost { border-color: var(--border); color: var(--text); background: transparent; }
+    .btn.ghost:hover { border-color: var(--amber); color: var(--bg); background: var(--amber); }
 
     .scroll-hint {
       margin-top: 4rem;
       font-size: 0.8rem;
-      color: var(--amber-dim);
+      color: var(--text-2);
       animation: bob 2.4s ease-in-out infinite;
     }
     @keyframes bob { 50% { transform: translateY(6px); } }
 
-    /* ---------- Panels (window chrome) ---------- */
+    /* ---------- Panels ---------- */
     .panel {
-      background: var(--bg-panel);
-      border: 1px solid var(--amber-dim);
-      box-shadow: 0 0 0 1px rgba(0,0,0,0.6), 0 0 24px rgba(255, 140, 0, 0.08);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 6px 18px rgba(0, 0, 0, 0.5);
     }
     .panel-bar {
       display: flex; justify-content: space-between;
       padding: 0.35rem 0.9rem;
       font-size: 0.75rem;
-      border-bottom: 1px solid var(--amber-dim);
-      background: var(--amber-faint);
-      color: var(--amber-dim);
+      border-bottom: 1px solid var(--border);
+      background: var(--fill);
+      color: var(--text-2);
     }
     .panel-body { padding: clamp(1.2rem, 4vw, 2rem); }
 
@@ -235,17 +354,11 @@
       transition: filter 0.4s;
     }
     .photo-frame:hover img { filter: grayscale(0.2) sepia(0.4) saturate(1.3) brightness(1); }
-    .photo-frame::after {
-      content: "";
-      position: absolute; inset: 0;
-      background: repeating-linear-gradient(to bottom, transparent 0 2px, rgba(13,10,5,0.35) 3px);
-      pointer-events: none;
-    }
-    .photo-caption { font-size: 0.75rem; color: var(--amber-dim); padding: 0.5rem 0.9rem; border-top: 1px solid var(--amber-dim); }
+    .photo-caption { font-size: 0.75rem; color: var(--text-2); padding: 0.5rem 0.9rem; border-top: 1px solid var(--border); }
 
     .bio p + p { margin-top: 1rem; }
-    .bio .cmd { color: var(--amber-dim); display: block; margin-bottom: 0.8rem; font-size: 0.9rem; }
-    .bio strong { color: var(--amber-bright); font-weight: 500; }
+    .bio .cmd { color: var(--text-2); display: block; margin-bottom: 0.8rem; font-size: 0.9rem; }
+    .bio strong { color: var(--amber); font-weight: 700; }
 
     .stats {
       margin-top: 1.8rem;
@@ -254,55 +367,98 @@
       gap: 0.6rem 1.5rem;
       font-size: 0.85rem;
     }
-    .stats dt { color: var(--amber-dim); }
+    .stats dt { color: var(--text-2); }
     .stats dd { margin-bottom: 0.4rem; }
 
     .skills { margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; }
     .skills li {
       font-size: 0.8rem;
       padding: 0.15rem 0.6rem;
-      border: 1px dashed var(--amber-dim);
+      border: 1px dashed var(--border);
     }
-    .skills li::before { content: "["; color: var(--amber-dim); }
-    .skills li::after { content: "]"; color: var(--amber-dim); }
+    .skills li::before { content: "["; color: var(--text-2); }
+    .skills li::after { content: "]"; color: var(--text-2); }
 
     /* ---------- Projects ---------- */
     .projects-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
       gap: 1.6rem;
     }
     .project {
+      position: relative;
       display: flex; flex-direction: column;
       transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
     }
-    .project:hover {
+    .project .panel-bar { padding-right: 2.1rem; }
+    /* green status LED in the corner */
+    .project::after {
+      content: "";
+      position: absolute;
+      top: 0.62rem; right: 0.8rem;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #2a5a28;
+      box-shadow: inset 0 0 2px rgba(0, 0, 0, 0.8);
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+    .project:hover, .project:focus-within {
       transform: translateY(-4px);
       border-color: var(--amber);
-      box-shadow: 0 0 0 1px rgba(0,0,0,0.6), 0 0 30px rgba(255, 140, 0, 0.22);
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 0 26px rgba(255, 140, 0, 0.18);
+    }
+    .project:hover::after, .project:focus-within::after {
+      background: var(--led-green);
+      box-shadow: 0 0 4px var(--led-green), 0 0 12px var(--led-green), 0 0 22px rgba(125, 255, 122, 0.5);
     }
     .project .panel-body { flex: 1; display: flex; flex-direction: column; }
     .project h3 {
-      font-family: var(--display);
-      font-size: 1.9rem;
-      line-height: 1.1;
-      margin-bottom: 0.7rem;
-      color: var(--amber-bright);
+      font-size: 1.25rem;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 0.8rem;
+      color: var(--amber);
+      text-shadow: 0 0 8px rgba(255, 176, 0, 0.35);
     }
-    .project p { font-size: 0.92rem; flex: 1; }
+    .project p { font-size: 0.9rem; flex: 1; }
     .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 1.2rem 0; list-style: none; }
-    .tags li { font-size: 0.72rem; background: var(--amber-faint); padding: 0.1rem 0.5rem; }
+    .tags li { font-size: 0.72rem; background: var(--fill); color: var(--text); padding: 0.1rem 0.5rem; }
     .project-links { display: flex; gap: 1.2rem; font-size: 0.85rem; }
-    .project-links a::before { content: "→ "; color: var(--amber-dim); }
+    .project-links a::before { content: "→ "; color: var(--text-2); }
     .project-links a:hover { text-decoration: underline; }
-    .status { color: var(--amber-dim); }
-    .status .dot { display: inline-block; width: 7px; height: 7px; background: var(--amber); margin-right: 0.35rem; animation: blink 1.6s steps(1) infinite; }
+
+    /* ---------- Field Notes ---------- */
+    .field-notes {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: clamp(1.6rem, 5vw, 3rem);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+      max-width: 820px;
+    }
+    .field-notes .section-title { margin-bottom: 1.6rem; }
+    .field-notes p { font-size: 1rem; max-width: 62ch; }
+    .field-notes-link {
+      margin-top: 1.8rem;
+      padding-top: 1.2rem;
+      border-top: 1px dashed var(--border);
+      display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.6rem 1rem;
+    }
+    .field-notes-link a {
+      color: var(--amber);
+      font-weight: 700;
+      border: 1px solid var(--amber);
+      padding: 0.35rem 0.9rem;
+      transition: background 0.15s, color 0.15s;
+    }
+    .field-notes-link a::after { content: " ↗"; }
+    .field-notes-link a:hover { background: var(--amber); color: var(--bg); text-shadow: none; }
+    .field-notes-link span { font-size: 0.88rem; color: var(--text-2); }
 
     /* ---------- Contact ---------- */
     .contact-intro { margin-bottom: 1.8rem; max-width: 60ch; }
     .contact-list { list-style: none; }
-    .contact-list li { border-bottom: 1px dashed rgba(179, 122, 0, 0.5); }
-    .contact-list li:first-child { border-top: 1px dashed rgba(179, 122, 0, 0.5); }
+    .contact-list li { border-bottom: 1px dashed var(--border); }
+    .contact-list li:first-child { border-top: 1px dashed var(--border); }
     .contact-list a {
       display: grid;
       grid-template-columns: 9rem 1fr auto;
@@ -311,8 +467,8 @@
       padding: 1rem 0.8rem;
       transition: background 0.15s, color 0.15s, padding 0.2s;
     }
-    .contact-list .label { font-family: var(--display); font-size: 1.6rem; line-height: 1; }
-    .contact-list .url { font-size: 0.85rem; color: var(--amber-dim); overflow-wrap: anywhere; }
+    .contact-list .label { font-size: 1.15rem; font-weight: 800; line-height: 1; }
+    .contact-list .url { font-size: 0.85rem; color: var(--text-2); overflow-wrap: anywhere; }
     .contact-list .arrow { font-size: 1.1rem; }
     .contact-list a:hover {
       background: var(--amber);
@@ -322,54 +478,171 @@
     }
     .contact-list a:hover .url { color: var(--bg); }
 
+    /* ---------- Footer: the label on the back of a cassette ---------- */
     footer {
-      text-align: center;
-      padding: 2.5rem 1rem 3rem;
-      font-size: 0.78rem;
-      color: var(--amber-dim);
-      border-top: 1px solid rgba(179, 122, 0, 0.4);
+      padding: 3rem clamp(1rem, 4vw, 3rem) 3.5rem;
+      border-top: 1px solid var(--border);
+    }
+    .tape-label {
+      position: relative;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 1.1rem clamp(1rem, 3vw, 1.6rem) 0.9rem;
+      overflow: hidden;
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 0.85rem;
+      line-height: 1.5;
+      text-shadow: none;
+      border-radius: 6px;
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(42, 33, 24, 0.25);
+    }
+    /* colour bands across the top edge */
+    .tape-label::before {
+      content: "";
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 6px;
+      background: linear-gradient(to right, var(--red) 0 40%, var(--amber) 40% 70%, var(--ink) 70%);
+    }
+    .tape-head {
+      display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+      gap: 0.2rem 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 3px solid var(--red);
+    }
+    .tape-title {
+      font-size: clamp(1.05rem, 3vw, 1.3rem);
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .tape-spec { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.18em; }
+    .tape-sides {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 2rem;
+      margin-top: 0.8rem;
+    }
+    .side-label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      color: var(--red);
+      border-bottom: 1px solid rgba(42, 33, 24, 0.35);
+      padding-bottom: 0.2rem;
+    }
+    .tracks { list-style: none; }
+    .tracks li { border-bottom: 1px solid rgba(42, 33, 24, 0.22); }   /* ruled lines */
+    .tracks a {
+      display: flex; align-items: baseline; gap: 0.5rem;
+      padding: 0.4rem 0.1rem;
+      color: var(--ink);
+    }
+    .tracks .trk { color: var(--red); font-weight: 800; min-width: 1.6em; }
+    .tracks .name { font-weight: 700; }
+    .tracks .lead {
+      flex: 1 1 1rem;
+      min-width: 1rem;
+      border-bottom: 2px dotted rgba(42, 33, 24, 0.45);
+    }
+    .tracks .dest {
+      min-width: 0;
+      font-size: 0.72rem;
+      color: #5a4a36;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+    .tracks a:hover .name { color: var(--red); text-decoration: underline; text-decoration-thickness: 2px; }
+    .tape-label a:focus-visible { outline-color: var(--red); outline-offset: 2px; }
+    .tape-foot {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      gap: 0.2rem 1rem;
+      margin-top: 0.9rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid rgba(42, 33, 24, 0.35);
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
     }
 
     /* ---------- Scroll reveal ---------- */
     .reveal {
       opacity: 0;
       transform: translateY(32px);
-      filter: blur(3px);
-      transition: opacity 0.8s ease-out, transform 0.8s ease-out, filter 0.8s ease-out;
+      transition: opacity 0.8s ease-out, transform 0.8s ease-out;
     }
-    .reveal.visible { opacity: 1; transform: none; filter: none; }
+    .reveal.visible { opacity: 1; transform: none; }
     .reveal.d1 { transition-delay: 0.12s; }
     .reveal.d2 { transition-delay: 0.24s; }
 
     /* ---------- Responsive ---------- */
-    @media (max-width: 760px) {
-      .menu-toggle { display: block; }
+    img { max-width: 100%; }
+
+    /* Tighten the full nav so it still fits on one line just above the hamburger breakpoint */
+    @media (max-width: 880px) {
+      nav { gap: 0.75rem; }
+      .nav-links { gap: 0.35rem; }
+      .nav-links a { padding: 0.25rem 0.3rem; font-size: 0.8rem; }
+    }
+
+    /* Hamburger menu under 700px */
+    @media (max-width: 699.98px) {
+      .menu-toggle { display: grid; }
+      .nav-indicator { display: none; }
       .nav-links {
         position: absolute;
         top: var(--nav-h); left: 0; right: 0;
         flex-direction: column;
         gap: 0;
         background: rgba(13, 10, 5, 0.97);
-        border-bottom: 1px solid var(--amber-dim);
+        border-bottom: 1px solid var(--border);
         max-height: 0;
         overflow: hidden;
-        transition: max-height 0.3s ease;
+        visibility: hidden;   /* keeps closed links out of the tab order */
+        transition: max-height 0.3s ease, visibility 0s linear 0.3s;
       }
-      .nav-links.open { max-height: 300px; }
+      .nav-links.open {
+        max-height: 360px;
+        visibility: visible;
+        transition: max-height 0.3s ease, visibility 0s;
+      }
       .nav-links a { display: block; padding: 0.9rem 1.5rem; font-size: 1rem; }
+      .has-indicator .nav-links a.active:not(:hover) { background: var(--amber); }
+    }
 
-      .about-grid { grid-template-columns: 1fr; }
-      .photo-frame { max-width: 240px; }
+    @media (max-width: 760px) {
+      .about-grid { grid-template-columns: minmax(0, 1fr); }
+      .photo-frame { width: min(240px, 70%); }
 
-      .contact-list a { grid-template-columns: 1fr auto; gap: 0.2rem 1rem; }
+      .projects-grid { grid-template-columns: minmax(0, 1fr); }
+
+      .contact-list a { grid-template-columns: minmax(0, 1fr) auto; gap: 0.2rem 1rem; }
       .contact-list .url { grid-column: 1; grid-row: 2; }
       .contact-list .arrow { grid-row: 1 / span 2; grid-column: 2; }
     }
 
+    @media (max-width: 560px) {
+      .tape-sides { grid-template-columns: minmax(0, 1fr); }
+      .tape-side + .tape-side { margin-top: 0.8rem; }
+    }
+
+    @media (max-width: 420px) {
+      nav { gap: 0.6rem; }
+      .tape-counter .led { display: none; }
+      .section-title { flex-wrap: wrap; row-gap: 0.3rem; padding-inline: 0.8rem; }
+      .section-title .side { font-size: 0.5em; letter-spacing: 0.12em; }
+      .field-notes { padding: 1.4rem 1rem; }
+      .photo-frame { width: min(200px, 65%); }
+      .stats { grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr)); }
+      .project-links { flex-wrap: wrap; }
+    }
+
+    /* ---------- Reduced motion: no typing, no scanlines, no fade-ins ---------- */
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       *, *::before, *::after { animation: none !important; transition: none !important; }
-      .reveal { opacity: 1; transform: none; filter: none; }
+      #hero::before, #hero::after { display: none; }
+      .reveal { opacity: 1; transform: none; }
     }
   </style>
 </head>
@@ -377,11 +650,13 @@
 
   <nav aria-label="Main">
     <a href="#hero" class="logo"><span class="prompt">~$</span> ww</a>
-    <button class="menu-toggle" aria-expanded="false" aria-controls="nav-links">[ menu ]</button>
+    <span class="tape-counter" title="Section counter"><span class="led" aria-hidden="true"></span><span id="tape-count">[ 0 / 4 ]</span></span>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Menu"><span class="bars" aria-hidden="true"></span></button>
     <ul class="nav-links" id="nav-links">
       <li><a href="#hero">home</a></li>
       <li><a href="#about">about</a></li>
       <li><a href="#projects">projects</a></li>
+      <li><a href="#field-notes">field notes</a></li>
       <li><a href="#contact">contact</a></li>
     </ul>
   </nav>
@@ -390,9 +665,13 @@
     <!-- ===== Hero ===== -->
     <section id="hero">
       <div class="boot" id="boot" aria-hidden="true"></div>
-      <h1 class="hero-name">Walker<br>Wilkson</h1>
+      <h1 class="hero-name">Walker<br>Wilkson<span class="stamp" aria-hidden="true">BETA</span></h1>
+      <p class="typed">
+        <span class="sr-only">sysadmin, former bike mechanic, hedge-wizard, GWU student</span>
+        <span aria-hidden="true"><span class="gt">&gt;</span><span id="role-text">sysadmin</span><span class="cursor"></span></span>
+      </p>
       <p class="tagline">
-        <span class="gt">&gt;</span><span id="tagline-text">Sysadmin. Former bike mechanic. Learning in public.</span><span class="cursor" aria-hidden="true"></span>
+        <span class="gt" aria-hidden="true">//</span><span id="tagline-text">Sysadmin. Former bike mechanic. Learning in public.</span>
       </p>
       <div class="hero-cta">
         <a class="btn" href="#projects">view projects</a>
@@ -403,12 +682,11 @@
 
     <!-- ===== About ===== -->
     <section id="about">
-      <h2 class="section-title reveal"><span class="num">01.</span> about_me</h2>
+      <h2 class="section-title reveal"><span class="num">01.</span> about_me<span class="side" aria-hidden="true">SIDE A</span></h2>
       <div class="about-grid">
         <figure class="panel photo-frame reveal d1">
-          <div class="panel-bar"><span>avatar.png</span><span>■ □ ×</span></div>
-          <img src="avatar.png" alt="Portrait of Walker Wilkson"
-               onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='avatar.jpg';}">
+          <div class="panel-bar"><span>avatar.jpg</span><span>■ □ ×</span></div>
+          <img src="avatar.jpg" alt="Walker Wilkson">
           <figcaption class="photo-caption">// operator on duty</figcaption>
         </figure>
 
@@ -451,45 +729,104 @@
 
     <!-- ===== Projects ===== -->
     <section id="projects">
-      <h2 class="section-title reveal"><span class="num">02.</span> projects</h2>
+      <h2 class="section-title reveal"><span class="num">02.</span> projects<span class="side" aria-hidden="true">SIDE A</span></h2>
       <div class="projects-grid">
         <article class="panel project reveal d1">
-          <div class="panel-bar"><span>project_01</span><span class="status"><span class="dot"></span>in progress</span></div>
+          <div class="panel-bar"><span>project_01</span><span>■ □ ×</span></div>
           <div class="panel-body">
-            <h3>Project Title One</h3>
+            <h3>Project Cobalt Basilisk</h3>
             <p>
-              Placeholder: a short description of the project, what problem it solves,
-              and what you learned building it.
+              An RFP response assistant built with three classmates for ISTM 6227 at GWU. It reads a
+              request for proposal, builds a compliance matrix, pulls reusable content from a fictional
+              firm's library, drafts sections, and checks the draft for gaps, with a human approving every
+              stage. A one-prompt baseline invented an entire firm on the first test RFP; the staged
+              pipeline raised requirement recall from 46% to 79% and flagged 12 of 12 planted gaps instead
+              of making things up.
             </p>
-            <ul class="tags"><li>python</li><li>sql</li><li>tag</li></ul>
+            <ul class="tags" aria-label="Tools">
+              <li>Dify</li><li>Python</li><li>tkinter</li><li>PyInstaller</li><li>GitHub Actions</li><li>LLM APIs</li><li>RAG</li>
+            </ul>
             <div class="project-links">
-              <a href="#">source</a>
-              <a href="#">demo</a>
+              <a href="https://github.com/guttertothestars/project-cobalt-basilisk" target="_blank" rel="noopener">source</a>
             </div>
           </div>
         </article>
 
         <article class="panel project reveal d2">
-          <div class="panel-bar"><span>project_02</span><span class="status"><span class="dot"></span>in progress</span></div>
+          <div class="panel-bar"><span>project_02</span><span>■ □ ×</span></div>
           <div class="panel-body">
-            <h3>Project Title Two</h3>
+            <h3>This website</h3>
             <p>
-              Placeholder: a short description of the project, what problem it solves,
-              and what you learned building it.
+              A single-page portfolio built by prompting the Claude Code agent, then reading and checking the
+              code it wrote, and published with GitHub Pages.
             </p>
-            <ul class="tags"><li>infosec</li><li>automation</li><li>tag</li></ul>
+            <ul class="tags" aria-label="Tools">
+              <li>Claude Code</li><li>HTML</li><li>CSS</li><li>JavaScript</li><li>Git</li><li>GitHub Pages</li>
+            </ul>
             <div class="project-links">
-              <a href="#">source</a>
-              <a href="#">writeup</a>
+              <a href="https://github.com/guttertothestars/guttertothestars.github.io" target="_blank" rel="noopener">source</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel project reveal d1">
+          <div class="panel-bar"><span>project_03</span><span>■ □ ×</span></div>
+          <div class="panel-body">
+            <h3>GutterToTheStars (blog)</h3>
+            <p>
+              A static blog where I learn tech in public: running OpenBSD in a VM, working through the Over
+              the Wire Bandit wargame, and the occasional opinion. Built with Eleventy and hosted on
+              Neocities, with a script that scaffolds new posts and a dry-run check before every deploy.
+            </p>
+            <ul class="tags" aria-label="Tools">
+              <li>Eleventy</li><li>Node.js</li><li>Nunjucks</li><li>Markdown</li><li>Neocities</li>
+            </ul>
+            <div class="project-links">
+              <a href="https://guttertothestars.neocities.org" target="_blank" rel="noopener">visit</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel project reveal d2">
+          <div class="panel-bar"><span>project_04</span><span>■ □ ×</span></div>
+          <div class="panel-body">
+            <h3>Crank Yanked?</h3>
+            <p>
+              A one-page checker I wrote during Shimano's 2023 crankset recall. Instead of scanning the
+              whole list of two-letter production codes, you confirm your model and type the code stamped
+              on the crank arm, and it tells you whether yours is affected.
+            </p>
+            <ul class="tags" aria-label="Tools">
+              <li>HTML</li><li>CSS</li><li>JavaScript</li>
+            </ul>
+            <div class="project-links">
+              <a href="https://github.com/guttertothestars/crankyanked" target="_blank" rel="noopener">source</a>
             </div>
           </div>
         </article>
       </div>
     </section>
 
+    <!-- ===== Field Notes ===== -->
+    <section id="field-notes">
+      <div class="field-notes reveal">
+        <h2 class="section-title"><span class="num">03.</span> field_notes<span class="side" aria-hidden="true">SIDE B</span></h2>
+        <p>
+          I fixed bikes for a long time and now I fix computers. Same problems, but less grease:
+          figure out why the thing stopped working, fix it, and explain it to the owner without
+          making them feel bad. I also made websites on Geocities, got distracted for 25 years or
+          so, and now I'm back.
+        </p>
+        <p class="field-notes-link">
+          <a href="https://guttertothestars.neocities.org" target="_blank" rel="noopener">Read the blog</a>
+          <span>where I learn tech in public: VMs, OpenBSD, wargames, and other midlife-crisis projects.</span>
+        </p>
+      </div>
+    </section>
+
     <!-- ===== Contact ===== -->
     <section id="contact">
-      <h2 class="section-title reveal"><span class="num">03.</span> contact</h2>
+      <h2 class="section-title reveal"><span class="num">04.</span> contact<span class="side" aria-hidden="true">SIDE B</span></h2>
       <p class="contact-intro reveal">
         Got a small open source project that could use another pair of hands? Want to talk
         sysadmin war stories or bikes? Find me here:
@@ -512,42 +849,84 @@
   </main>
 
   <footer>
-    <p>&copy; <span id="year"></span> Walker Wilkson // handbuilt, no frameworks // EOF</p>
+    <div class="tape-label">
+      <div class="tape-head">
+        <span class="tape-title">Walker Wilkson</span>
+        <span class="tape-spec" aria-hidden="true">C-60 // TYPE I NORMAL</span>
+      </div>
+      <div class="tape-sides">
+        <div class="tape-side">
+          <p class="side-label">SIDE A</p>
+          <ul class="tracks">
+            <li><a href="https://github.com/guttertothestars" target="_blank" rel="noopener">
+              <span class="trk" aria-hidden="true">A1</span><span class="name">GitHub</span><span class="lead" aria-hidden="true"></span><span class="dest">guttertothestars</span>
+            </a></li>
+            <li><a href="https://www.linkedin.com/in/wwilkson/" target="_blank" rel="noopener">
+              <span class="trk" aria-hidden="true">A2</span><span class="name">LinkedIn</span><span class="lead" aria-hidden="true"></span><span class="dest">in/wwilkson</span>
+            </a></li>
+          </ul>
+        </div>
+        <div class="tape-side">
+          <p class="side-label">SIDE B</p>
+          <ul class="tracks">
+            <li><a href="https://indieweb.social/@walker" target="_blank" rel="me noopener">
+              <span class="trk" aria-hidden="true">B1</span><span class="name">Mastodon</span><span class="lead" aria-hidden="true"></span><span class="dest">@walker@indieweb.social</span>
+            </a></li>
+            <li><a href="https://guttertothestars.neocities.org" target="_blank" rel="noopener">
+              <span class="trk" aria-hidden="true">B2</span><span class="name">Blog</span><span class="lead" aria-hidden="true"></span><span class="dest">neocities.org</span>
+            </a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="tape-foot">
+        <span>&copy; <span id="year"></span> Walker Wilkson</span>
+        <span>handbuilt, no frameworks</span>
+      </p>
+    </div>
   </footer>
 
   <script>
     (function () {
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      // ---- Boot sequence + tagline typing ----
+      // ---- Boot sequence, then cycling role typer ----
       const bootEl = document.getElementById("boot");
-      const tagEl = document.getElementById("tagline-text");
+      const roleEl = document.getElementById("role-text");
       const bootLines = [
         "[ OK ] mounting /home/walker",
         "[ OK ] truing wheels... done",
         "[ OK ] starting hedge-wizard.service",
         "[ OK ] ready."
       ];
-      const tagline = tagEl.textContent;
+      const roles = ["sysadmin", "former bike mechanic", "hedge-wizard", "GWU student"];
 
       if (reduceMotion) {
         bootEl.textContent = bootLines.join("\n");
+        roleEl.textContent = roles.join(" / ");
       } else {
-        tagEl.textContent = "";
+        roleEl.textContent = "";
+
+        const typeRoles = (r, i, deleting) => {
+          const word = roles[r];
+          roleEl.textContent = word.slice(0, i);
+          if (!deleting && i < word.length) {
+            setTimeout(() => typeRoles(r, i + 1, false), 70);
+          } else if (!deleting) {
+            setTimeout(() => typeRoles(r, i, true), 1700);
+          } else if (i > 0) {
+            setTimeout(() => typeRoles(r, i - 1, true), 35);
+          } else {
+            setTimeout(() => typeRoles((r + 1) % roles.length, 0, false), 350);
+          }
+        };
+
         let line = 0;
         const nextBoot = () => {
           if (line < bootLines.length) {
             bootEl.textContent += (line ? "\n" : "") + bootLines[line++];
             setTimeout(nextBoot, 260);
           } else {
-            typeTagline(0);
-          }
-        };
-        const typeTagline = (i) => {
-          if (i <= tagline.length) {
-            tagEl.textContent = tagline.slice(0, i);
-            const ch = tagline[i - 1];
-            setTimeout(() => typeTagline(i + 1), ch === "." ? 280 : 38);
+            typeRoles(0, 0, false);
           }
         };
         setTimeout(nextBoot, 300);
@@ -569,34 +948,95 @@
         revealEls.forEach((el) => el.classList.add("visible"));
       }
 
-      // ---- Active nav link ----
+      // ---- Active nav link + tape counter ----
       const navLinks = document.querySelectorAll(".nav-links a");
       const sections = document.querySelectorAll("main section");
+      const counterEl = document.getElementById("tape-count");
+      const sectionNum = { "hero": 0, "about": 1, "projects": 2, "field-notes": 3, "contact": 4 };
+      const total = 4;
+
+      const nav = document.querySelector("nav");
+      const mobileMq = window.matchMedia("(max-width: 699.98px)");
+
+      // Sliding highlight that glides to the active link (desktop only)
+      const indicator = document.createElement("span");
+      indicator.className = "nav-indicator";
+      indicator.setAttribute("aria-hidden", "true");
+      nav.appendChild(indicator);
+      nav.classList.add("has-indicator");
+      let activeLink = null;
+
+      const placeIndicator = () => {
+        if (!activeLink || mobileMq.matches) {
+          indicator.style.opacity = "0";
+          indicator.classList.remove("on");
+          return;
+        }
+        const n = nav.getBoundingClientRect();
+        const r = activeLink.getBoundingClientRect();
+        const firstShow = !indicator.classList.contains("on");
+        if (firstShow) indicator.style.transition = "none";   // appear in place, don't fly in from the corner
+        indicator.style.width = r.width + "px";
+        indicator.style.height = r.height + "px";
+        indicator.style.transform = "translate(" + (r.left - n.left) + "px, " + (r.top - n.top) + "px)";
+        indicator.style.opacity = "1";
+        if (firstShow) {
+          void indicator.offsetWidth;
+          indicator.style.transition = "";
+          indicator.classList.add("on");
+        }
+      };
+
+      const setActive = (id) => {
+        activeLink = null;
+        navLinks.forEach((a) => {
+          const on = a.getAttribute("href") === "#" + id;
+          a.classList.toggle("active", on);
+          if (on) { a.setAttribute("aria-current", "location"); activeLink = a; }
+          else a.removeAttribute("aria-current");
+        });
+        counterEl.textContent = "[ " + (sectionNum[id] ?? 0) + " / " + total + " ]";
+        placeIndicator();
+      };
+
+      window.addEventListener("resize", placeIndicator, { passive: true });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeIndicator);
+
       if ("IntersectionObserver" in window) {
         const navIo = new IntersectionObserver((entries) => {
-          entries.forEach((e) => {
-            if (e.isIntersecting) {
-              navLinks.forEach((a) =>
-                a.classList.toggle("active", a.getAttribute("href") === "#" + e.target.id));
-            }
-          });
+          entries.forEach((e) => { if (e.isIntersecting) setActive(e.target.id); });
         }, { rootMargin: "-45% 0px -50% 0px" });
         sections.forEach((s) => navIo.observe(s));
       }
+      // At the very bottom the last section may never reach mid-screen on tall displays.
+      window.addEventListener("scroll", () => {
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+          setActive("contact");
+        }
+      }, { passive: true });
 
       // ---- Mobile menu ----
       const toggle = document.querySelector(".menu-toggle");
       const menu = document.getElementById("nav-links");
-      toggle.addEventListener("click", () => {
-        const open = menu.classList.toggle("open");
-        toggle.setAttribute("aria-expanded", open);
-        toggle.textContent = open ? "[ close ]" : "[ menu ]";
+      const isOpen = () => toggle.getAttribute("aria-expanded") === "true";
+      const setMenu = (open) => {
+        menu.classList.toggle("open", open);
+        toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      };
+
+      toggle.addEventListener("click", () => setMenu(!isOpen()));
+      navLinks.forEach((a) => a.addEventListener("click", () => setMenu(false)));
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && isOpen()) { setMenu(false); toggle.focus(); }
       });
-      navLinks.forEach((a) => a.addEventListener("click", () => {
-        menu.classList.remove("open");
-        toggle.setAttribute("aria-expanded", "false");
-        toggle.textContent = "[ menu ]";
-      }));
+      document.addEventListener("click", (e) => {
+        if (isOpen() && !nav.contains(e.target)) setMenu(false);
+      });
+      // Crossing the 700px breakpoint: reset the menu and re-place the highlight
+      mobileMq.addEventListener("change", () => {
+        if (!mobileMq.matches) setMenu(false);
+        placeIndicator();
+      });
 
       document.getElementById("year").textContent = new Date().getFullYear();
     })();
