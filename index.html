@@ -293,6 +293,24 @@
     }
     @keyframes blink { 50% { opacity: 0; } }
 
+    /* Cassette deck display under the typed line */
+    .deck-display {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+      padding: 0.2rem 0.6rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-2);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.7);
+    }
+    .deck-display .play { color: var(--led-green); font-size: 0.65rem; }
+
     .tagline {
       margin-top: 0.4rem;
       font-size: clamp(0.9rem, 2.2vw, 1.05rem);
@@ -670,6 +688,7 @@
         <span class="sr-only">sysadmin, former bike mechanic, hedge-wizard, GWU student</span>
         <span aria-hidden="true"><span class="gt">&gt;</span><span id="role-text">sysadmin</span><span class="cursor"></span></span>
       </p>
+      <p class="deck-display"><span class="play" aria-hidden="true">&#9654;</span>Now playing: ISTM 6227, Fall 2026</p>
       <p class="tagline">
         <span class="gt" aria-hidden="true">//</span><span id="tagline-text">Sysadmin. Former bike mechanic. Learning in public.</span>
       </p>
@@ -880,7 +899,6 @@
       </div>
       <p class="tape-foot">
         <span>&copy; <span id="year"></span> Walker Wilkson</span>
-        <span>handbuilt, no frameworks</span>
       </p>
     </div>
   </footer>
